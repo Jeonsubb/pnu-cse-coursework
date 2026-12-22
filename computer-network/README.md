@@ -21,3 +21,13 @@ swyard myrouter_icmp.py                          # Mininet 노드에서 실행
 ```
 
 알려진 한계: ARP 응답을 기다리는 동안 다른 패킷 처리가 멈추는 구조이고, ARP 요청을 모든 인터페이스로 보냅니다. TTL 만료 시 ICMP Time Exceeded 없이 버립니다.
+
+## reports
+과제별 보고서입니다. HW2는 Mininet 안에서 ping(ICMP), TCP 연결(SYN), HTTP 요청을 Wireshark로 캡처해 분석한 내용입니다.
+
+| 파일 | 내용 |
+|---|---|
+| `hw2_wireshark.pdf` | Mininet + Wireshark 패킷 캡처 분석 |
+| `hw3_mininet.pdf` | Mininet 기본 명령과 커스텀 토폴로지 |
+| `hw4_switchyard_hub.pdf` ~ `hw7_router_forwarding_icmp.pdf` | 허브, 러닝 스위치, 라우터 ARP, 포워딩·ICMP 구현 설명과 테스트 결과 |
+| `hw8_socket_programming_1.pdf`, `hw9_socket_programming_2.pdf` | 소켓 과제 문제와 풀이 |
