@@ -11,3 +11,11 @@ STM32 보드 주차별 실습 코드입니다. 5조 팀 실습으로 진행했�
 | `week10_adc_lcd` | ADC 값 읽어 LCD 출력 |
 | `week11_timer_pwm` | 타이머 인터럽트, PWM 출력, LCD 표시 |
 | `week12_dma` | DMA로 ADC 데이터 전송 |
+
+## reports
+주차별 실험 보고서 (`reports/week03_gpio.pdf` ~ `reports/week13_tinyml.pdf`). 13주차는 TinyML 실습입니다.
+
+## term-project
+스마트 반려동물 자동 급수기 (5조 팀 프로젝트). 블루투스로 스마트폰과 연동해 급수량을 설정하고, 수위 센서(ADC)와 초음파 센서 값으로 펌프를 제어합니다.
+- `term-project/proposal.pdf`: 제안서
+- `term-project/final_report.pdf`: 최종 보고서
