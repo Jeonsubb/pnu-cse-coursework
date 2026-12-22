@@ -1,0 +1,238 @@
+\documentclass[aspectratio=169]{beamer}
+% [aspectratio=169] : 최신 트렌드에 맞춘 와이드 화면
+
+\mode<presentation>{}
+
+% -------------------------------------------------------
+% [전문적인 디자인 테마 설정]
+% -------------------------------------------------------
+\usetheme{Madrid}       % 깔끔하고 권위 있는 느낌의 테마
+\usecolortheme{beaver}  % 붉은색/회색 계열 (차분함)
+\usefonttheme{professionalfonts} % 수식 및 폰트를 좀 더 전문적으로
+
+% -------------------------------------------------------
+% [필수 패키지]
+% -------------------------------------------------------
+\usepackage{kotex}
+\usepackage{listings}
+\usepackage{courier}
+\usepackage{color}
+\usepackage{graphicx}
+\usepackage{tikz}       % 다이어그램 및 그래프 그리기용 (필수)
+\usetikzlibrary{shapes.geometric, arrows, positioning}
+
+% -------------------------------------------------------
+% [발표 정보]
+% -------------------------------------------------------
+\title[System Security \& MPK]{시스템 보안 및 메모리 격리}
+\subtitle{Intel MPK 메커니즘 및 성능 분석}
+\author[Jeon Dong-hoon]{전동훈}
+\institute[PNU]{부산대학교 정보컴퓨터공학부}
+\date{\today}
+
+% -------------------------------------------------------
+% [코드 스타일 - 전문적인 느낌]
+% -------------------------------------------------------
+\lstset{
+	basicstyle=\footnotesize\ttfamily,
+	keywordstyle=\color{blue}\bfseries,
+	commentstyle=\color{green!50!black}\itshape,
+	stringstyle=\color{red},
+	breaklines=true,
+	showstringspaces=false,
+	backgroundcolor=\color{gray!5},
+	frame=leftline,
+	framerule=3pt,
+	rulecolor=\color{darkgray},
+	numbers=left,
+	numberstyle=\tiny\color{gray},
+	captionpos=b,
+	tabsize=2
+}
+
+\begin{document}
+	
+	% 1. 표지
+	\begin{frame}
+		\titlepage
+	\end{frame}
+	
+	% 2. 목차
+	\begin{frame}{목차 (Index)}
+		\begin{itemize}
+			\setlength\itemsep{1.2em}
+			\item \textbf{1. 발표자 소개}
+			\item \textbf{2. 연구 배경: 메모리 격리의 필요성}
+			\item \textbf{3. 핵심 메커니즘: Intel MPK 동작 원리}
+			\item \textbf{4. 구현 및 성능 평가}
+			\item \textbf{5. 확장 연구 및 결론}
+		\end{itemize}
+	\end{frame}
+	
+	% 3. 발표자 소개 (CSLab 내용 삭제됨)
+	\section{발표자 소개}
+	\begin{frame}{1. 발표자 소개}
+		\begin{columns}
+			\column{0.4\textwidth}
+			% 사진 파일이 없으면 에러 방지를 위해 주석 처리하거나, 같은 폴더에 arm.jpg를 넣으세요.
+			\includegraphics[width=0.8\textwidth]{arm.jpg}
+			
+			\column{0.6\textwidth}
+			\begin{block}{Profile}
+				\textbf{전동훈 (Jeon Dong-hoon)}
+				\vspace{0.2cm}
+				\begin{itemize}
+					\item 부산대학교 정보컴퓨터공학부
+					\item \textbf{관심 분야:}
+					\begin{itemize}
+						\item System Security \& Architecture
+						\item Memory Isolation (Intel MPK, ARM CCA)
+						\item Linux Kernel Internals
+					\end{itemize}
+				\end{itemize}
+			\end{block}
+		\end{columns}
+	\end{frame}
+	
+	% 4. 서론
+	\section{연구 배경}
+	\begin{frame}{2. 연구 배경}
+		\begin{alertblock}{Problem: 메모리 취약점과 성능의 트레이드오프}
+			기존 격리 기술은 \textbf{안전성(Security)}을 높이면 \textbf{성능(Performance)}이 급격히 저하되는 문제가 있음.
+		\end{alertblock}
+		
+		\vspace{0.5cm}
+		\textbf{기존 기술의 한계}
+		\begin{itemize}
+			\item \textbf{Page Table Isolation:} 커널 개입 필요 $\to$ Context Switch 비용 과다
+			\item \textbf{Software Fault Isolation (SFI):} 명령어마다 검사 코드 삽입 $\to$ 실행 속도 저하
+		\end{itemize}
+		
+		\vspace{0.3cm}
+		$\Rightarrow$ \textbf{Intel MPK}: 하드웨어 레벨에서 \textbf{User-space 격리}를 지원하여 이 문제를 해결
+	\end{frame}
+	
+	% 5. Intel MPK 동작 원리 (도식화 추가)
+	\section{Intel MPK 메커니즘}
+	\begin{frame}{3. Intel MPK 동작 원리 (Mechanism)}
+		\textbf{Access Control Flow:} CPU는 메모리 접근 시 \texttt{PKRU} 레지스터와 \texttt{Pkey}를 비교합니다.
+		
+		\vspace{0.5cm}
+		\centering
+		% TikZ로 직접 그린 다이어그램 (이미지 파일 필요 없음)
+		\begin{tikzpicture}[node distance=1.5cm, auto, thick]
+			% 스타일 정의
+			\tikzstyle{block} = [rectangle, draw, fill=blue!10, text width=6em, text centered, rounded corners, minimum height=3em]
+			\tikzstyle{reg} = [rectangle, draw, fill=red!10, text width=8em, text centered, minimum height=2em]
+			\tikzstyle{mem} = [rectangle, draw, fill=green!10, text width=7em, text centered, minimum height=4em]
+			\tikzstyle{line} = [draw, -latex']
+			
+			% 노드 배치
+			\node [block] (thread) {User Thread\\(Instruction)};
+			\node [reg, right=of thread, xshift=0.5cm] (pkru) {\textbf{PKRU Register}\\(Permissions)};
+			\node [mem, right=of pkru, xshift=1cm] (page) {\textbf{Memory Page}\\(Tagged with Pkey)};
+			
+			% 화살표 및 설명
+			\path [line] (thread) -- node {Access} (pkru);
+			\path [line] (pkru) -- node [text width=2cm, align=center] {Check\\Permission} (page);
+			
+			% 추가 설명 박스
+			\node [below=of pkru, yshift=0.5cm, text width=10em, scale=0.8] (desc) {
+				* PKRU: 32-bit Register\\
+				* Controls Write/Access disable bits for each key
+			};
+		\end{tikzpicture}
+		
+		\vspace{0.3cm}
+		\begin{itemize}
+			\item 페이지 테이블 변경 없이 \textbf{레지스터 값 수정}만으로 권한 제어
+			\item \textbf{Zero System Call:} 커널을 거치지 않아 매우 빠름
+		\end{itemize}
+	\end{frame}
+	
+	% 6. 코드 예시
+	\begin{frame}[fragile]{Intel MPK 구현 코드}
+		\begin{lstlisting}[language=C, title={Core Logic: Protecting Sensitive Data}]
+			// 1. Allocate a new Protection Key
+			int pkey = pkey_alloc(0, 0);
+			
+			// 2. Tag the memory region with the key
+			// (Hardware enforces this tag immediately)
+			pkey_mprotect(secure_ptr, PAGE_SIZE, PROT_READ | PROT_WRITE, pkey);
+			
+			// 3. Revoke Write Permission (WRPKRU instruction)
+			// Only takes ~20 CPU cycles!
+			pkey_set(pkey, PKEY_DISABLE_WRITE);
+			
+			// 4. Access Attempt
+			*secure_ptr = 10; // -> SEGFAULT (Hardware Exception)
+		\end{lstlisting}
+	\end{frame}
+	
+	% 7. 성능 비교 그래프 (TikZ 그래프 추가)
+	\section{성능 평가}
+	\begin{frame}{4. 성능 평가 (Overhead Comparison)}
+		Intel MPK는 기존 소프트웨어 방식 대비 압도적인 성능 우위를 보입니다.
+		
+		\vspace{0.5cm}
+		\centering
+		\begin{tikzpicture}
+			% 축 그리기
+			\draw[thick, <->] (0,4) node[above] {\textbf{Normalized Overhead}} -- (0,0) -- (7,0) node[right] {};
+			
+			% 그리드
+			\draw[gray!20] (0,1) -- (7,1);
+			\draw[gray!20] (0,2) -- (7,2);
+			\draw[gray!20] (0,3) -- (7,3);
+			
+			% 막대 그래프 그리기 (Native, MPK, SFI)
+			% Native (Baseline)
+			\fill[blue!40] (1,0) rectangle (2,1); 
+			\node[above] at (1.5,1) {1.0x};
+			\node[below] at (1.5,0) {\textbf{Native}};
+			
+			% Intel MPK
+			\fill[red!50] (3,0) rectangle (4,1.1); 
+			\node[above] at (3.5,1.1) {\textbf{1.01x}};
+			\node[below] at (3.5,0) {\textbf{Intel MPK}};
+			
+			% Software Isolation (SFI)
+			\fill[gray!50] (5,0) rectangle (6,3.5); 
+			\node[above] at (5.5,3.5) {~3.5x};
+			\node[below] at (5.5,0) {SFI (SW)};
+			
+			% 설명
+			\node[align=left, anchor=west] at (4, 3) {$\leftarrow$ Lower is Better};
+		\end{tikzpicture}
+		
+		\vspace{0.3cm}
+		\begin{itemize}
+			\item \textbf{Intel MPK:} Native 대비 \textbf{1\% 미만}의 오버헤드
+			\item \textbf{SFI:} 명령어 검사로 인해 수 배 이상의 성능 저하 발생
+		\end{itemize}
+	\end{frame}
+	
+	% 8. 결론
+	\section{결론}
+	\begin{frame}{5. 결론 및 향후 과제}
+		\begin{block}{Summary}
+			\begin{itemize}
+				\item Intel MPK는 \textbf{하드웨어 기반}의 고속 격리 기술임.
+				\item 성능 저하 없이 프로세스 내부의 민감 데이터를 보호 가능.
+			\end{itemize}
+		\end{block}
+		
+		\vspace{0.5cm}
+		\textbf{Future Work: ARM Architecture}
+		\begin{itemize}
+			\item \textbf{ARM Domains:} Intel MPK와 유사한 도메인 격리 메커니즘 연구
+			\item \textbf{ARM CCA:} 차세대 기밀 컴퓨팅(Confidential Computing) 환경 구축
+		\end{itemize}
+		
+		\vspace{1cm}
+		\begin{center}
+			\Large \textbf{Thank You}
+		\end{center}
+	\end{frame}
+	
+\end{document}

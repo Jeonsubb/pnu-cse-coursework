@@ -1,0 +1,116 @@
+\documentclass{beamer}
+\mode<presentation>{}
+
+% 필수 패키지 (최소화)
+\usepackage{kotex}
+\usepackage{listings}
+\usepackage{courier}
+\usepackage{color}
+\usepackage{graphicx} 
+
+
+\title{시스템 보안 및 메모리 격리}
+\subtitle{Intel MPK 연구를 중심으로}
+\author{전동훈}
+\institute{부산대학교 정보컴퓨터공학부}
+\date{\today}
+
+\begin{document}
+	
+
+	\begin{frame}
+		\titlepage
+	\end{frame}
+	
+
+	\begin{frame}{발표자 소개}
+		\begin{columns}
+			\column{0.4\textwidth}
+		
+			\includegraphics[width=0.8\textwidth]{arm.jpg}
+			
+			\column{0.6\textwidth}
+			\textbf{이름: 전동훈}
+			\begin{itemize}
+				\item 부산대학교 정보컴퓨터공학부
+				\item 관심 분야: 시스템 보안, ARM 아키텍처
+				\item 소속: CSLab 학부 연구생
+			\end{itemize}
+		\end{columns}
+	\end{frame}
+	
+	% 3. 서론 (논문 내용)
+	\begin{frame}{서론: 연구 배경}
+		\textbf{메모리 격리의 중요성}
+		\begin{itemize}
+			\item 현대 시스템 보안의 핵심 요소
+			\item 소프트웨어의 버그나 취약점으로부터 시스템 보호
+		\end{itemize}
+		
+		\vspace{0.5cm}
+		\textbf{중요 연구 대상: Intel MPK}
+		\begin{itemize}
+			\item Memory Protection Keys
+			\item 페이지 테이블 수정 없이 사용자 공간에서 권한 제어 가능
+			\item 빠른 속도와 효율성 제공
+		\end{itemize}
+	\end{frame}
+	
+
+	\begin{frame}{메모리 안전 도구 비교}
+		기존 연구들과의 비교 분석입니다.
+		\vspace{0.5cm}
+		
+		\begin{table}
+			\centering
+			\begin{tabular}{|c|c|c|}
+				\hline
+				\textbf{도구명} & \textbf{기반 기술} & \textbf{특징} \\
+				\hline
+				\hline
+				Intel MPK & 하드웨어 & 빠른 속도, 프로세스 내 격리 \\
+				\hline
+				AddressSanitizer & 컴파일러 & 메모리 오류 탐지, 오버헤드 적음 \\
+				\hline
+				Valgrind & SW 에뮬레이션 & 정밀하지만 매우 느림 \\
+				\hline
+			\end{tabular}
+			\caption{주요 메모리 보안 기술 비교}
+		\end{table}
+	\end{frame}
+	
+
+	\begin{frame}[fragile]{Intel MPK 핵심 코드 예시}
+		메모리 키를 할당하고 권한을 설정하는 의사 코드(Pseudo-code)입니다.
+		
+		\begin{center}
+\begin{lstlisting}[language=C, basicstyle=\small\ttfamily]
+
+
+int pkey = pkey_alloc(0, 0);
+				
+	
+pkey_mprotect(ptr, PAGE_SIZE, PROT_READ, pkey);
+				
+
+pkey_set(pkey, PKEY_DISABLE_WRITE);
+\end{lstlisting}
+		\end{center}
+	\end{frame}
+	
+	
+	\begin{frame}{결론}
+		\textbf{요약 및 전망}
+		\begin{itemize}
+			\item Intel MPK는 효율적인 메모리 격리를 가능하게 함
+			\item libmpk와 같은 소프트웨어적 보완이 필요함
+			\item 향후 ARM 아키텍처(ARM CCA 등)와의 융합 연구 기대
+		\end{itemize}
+		
+		\vspace{1cm}
+		\begin{center}
+			\Large 감사합니다.
+		\end{center}
+	\end{frame}
+	
+\end{document}
