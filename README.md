@@ -15,7 +15,7 @@
 | [ai-programming](ai-programming) | AI프로그래밍 (2024-2) | 언덕 오르기·모의 담금질 탐색 도구 (수치 최적화, TSP) |
 | [data-structures](data-structures) | 자료구조 (2024-2) | 다항식, 스택·큐, 연결 리스트, 트리, 그래프(MST, 임계 경로), 해시 C++ 구현 |
 | [algorithms](algorithms) | 컴퓨터알고리즘 (2025-1) | 합병 정렬 |
-| [programming-languages](programming-languages) | 프로그래밍언어론 (2025-1) | Prolog 그래프 탐색, FIRST/FOLLOW 계산과 재귀 하강 파서 |
+| [programming-languages](programming-languages) | 프로그래밍언어론 (2025-1) | Prolog 그래프 탐색, 재귀 하강 파서, FIRST/FOLLOW 기반 LL(1) 파서 |
 | [embedded-stm32](embedded-stm32) | 임베디드시스템설계및실험 (2025-2) | STM32 주차별 실습 (GPIO, 클럭, 인터럽트·UART, 블루투스, ADC·LCD, 타이머·PWM, DMA) |
 | [web-programming](web-programming) | 웹응용프로그래밍 (2024-2) | PHP + MySQL 과제 관리 페이지 |
 
