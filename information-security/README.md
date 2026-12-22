@@ -8,3 +8,8 @@ DES 블록 암호(IP, 16라운드 Feistel, S-box, 키 스케줄)를 직접 구�
 - `des_modes.cpp` 상단 `BLOCK_MODE` 값(1~4)으로 모드 선택
 
 Visual Studio(MSVC) 기준 코드라 `scanf_s`를 씁니다. 다른 컴파일러에서는 `scanf`로 바꿔야 합니다.
+
+## reports
+- `des_modes.pdf`: DES 운용 모드 구현 보고서 (전체 소스 포함)
+- `classic_ciphers.pdf`: 고전 암호(Affine, Vigenere, Rail Fence, 치환 암호 등) 직접 구현 실습
+- `malicious_software.pdf`: 악성코드 유형과 대응 정리
