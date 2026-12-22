@@ -11,3 +11,6 @@
 | `lab5_style_transfer` | 신경망 스타일 전이 |
 | `lab6_gan` | GAN 학습 |
 | `lab7_cyclegan` | CycleGAN 비짝(unpaired) 이미지 변환 |
+
+## reports
+랩마다 사전 보고서(pre)와 결과 보고서(final)가 있습니다.
