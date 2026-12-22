@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+
+'''
+Basic IPv4 router (static routing) in Python.
+'''
+
+import sys
+import os
+import time
+from switchyard.lib.userlib import *
+from switchyard.lib.packet import *
+from switchyard.lib.address import *
+from switchyard.lib.packet.util import *
+
+class Router(object):
+    def __init__(self, net):
+        self.net = net
+        # other initialization stuff here
+
+        #Table
+        self.forwarding_table=[]
+        self.initialize_routing_table('forwarding_table.txt')
+
+        
+        self.arp_cache={}
+        log_info("pre-filling ARP cache with router's interface info...")
+        for iface in self.net.interfaces():
+            for ip_obj in iface.ipaddrs:
+                self.arp_cache[ip_obj.ip]=iface.ethaddr
+
+        log_info(f"ARP cache initialized: {self.arp_cache}")
+
+    def initialize_routing_table(self,in_file):
+        filepath='./' + in_file
+
+        #file x
+        if os.path.isfile(filepath) is False:
+            with open(filepath,'w') as out_file:
+                out_file.write('192.168.100.0 255.255.255.252 192.168.100.1 router-eth0\n')
+                
+                out_file.write('192.168.200.0 255.255.255.252 192.168.200.1 router-eth1\n')
+                out_file.write('10.1.1.0 255.255.255.252 10.1.1.1 router-eth2\n')
+        
+        with open(filepath,'r') as src_file:
+            for line in src_file:
+                this_entry=line.split()
+                if len(this_entry)==4:
+                    self.forwarding_table.append(this_entry)
+
+        log_info(f"Forwarding table initialized: {self.forwarding_table}")
+
+    def lookup_forwarding_table(self,dest_ip):
+        best_match=None
+        max_prefix_len=-1
+
+        for entry in self.forwarding_table:
+            network_addr_str=entry[0]
+            subnet_mask_str=entry[1]
+            next_hop_ip_str=entry[2]
+            interface_name=entry[3]
+
+            prefix=IPv4Network(f"{network_addr_str}/{subnet_mask_str}")
+
+            if dest_ip in prefix:
+                if prefix.prefixlen > max_prefix_len:
+                    max_prefix_len=prefix.prefixlen
+                    best_match=(next_hop_ip_str,interface_name)
+        return best_match
+
+    def router_main(self):    
+        '''
+        Main method for router; we stay in a loop in this method, receiving
+        packets until the end of time.
+        '''
+        while True:
+            gotpkt = True
+            try:
+                # this router waits for a second to receive packets
+                # if no packet arrives in a second, NoPackets except occurs
+                timestamp,dev,pkt = self.net.recv_packet(timeout=1.0)
+            except NoPackets:
+                log_info("No packets available in recv_packet")
+                gotpkt = False
+            except Shutdown:
+                log_info("Got shutdown signal")
+                break
+
+            if gotpkt:
+                log_info(f"Got a packet: {pkt} on dev {dev}")
+
+
+                arp_header=pkt.get_header(Arp)
+                ip_header=pkt.get_header(IPv4)
+
+                if arp_header is not None:
+                    self.arp_cache[arp_header.senderprotoaddr]=arp_header.senderhwaddr
+
+                    if arp_header.operation == ArpOperation.Request:
+                        target_ip=arp_header.targetprotoaddr
+
+                        mac_addr_found=self.arp_cache.get(target_ip)
+
+                        if mac_addr_found is not None:
+                            log_info(f"Found {target_ip} in cache (or it's my IP), sending Reply.")
+                            reply=create_ip_arp_reply(mac_addr_found,arp_header.senderhwaddr,target_ip,arp_header.senderprotoaddr)
+                            self.net.send_packet(dev, reply)
+                    continue
+
+                if ip_header is not None:
+                    dst_ip=ip_header.dst
+                    log_info(f"IPv4 Packet received. Dest: {dst_ip}")
+
+                    is_for_me=False
+                    for iface in self.net.interfaces():
+                        for addr in iface.ipaddrs:
+                            if addr.ip==dst_ip:
+                                is_for_me=True
+                                break
+                        if is_for_me: break
+                    if is_for_me:
+                        log_info("Packet for me, dropping.")
+                        continue
+
+                    match=self.lookup_forwarding_table(dst_ip)
+
+                    if match:
+                        next_hop, out_intf=match
+                        log_info(f"Lookup Success! Next hop: {next_hop}, Interface: {out_intf}")
+                    else:
+                        log_info("No matching entry, dropping.")
+                    continue
+
+                        
+                #        sender_ip=arp_header.senderprotoaddr
+                #        sender_mac=arp_header.senderhwaddr
+
+                #        log_info(f"Received ARP Request for {target_ip_asked} from {sender_ip}")
+                        
+                #        self.arp_cache[sender_ip]=sender_mac
+                #        log_info(f"Updated cache: {sender_ip} -> {sender_mac}")
+
+                #        mac_addr_found=self.arp_cache.get(target_ip_asked)
+            
+
+              #  if mac_addr_found is None:
+              #      log_info(f"Target IP {target_ip_asked} is not one of my cache,dropping.")
+              #  else:
+              #      log_info(f"Found in cache: {target_ip_asked} -> {mac_addr_found}")
+
+              #      reply_packet=create_ip_arp_reply(
+              #          srchw=mac_addr_found,
+              #          srcip=arp_header.targetprotoaddr,
+              #          dsthw=arp_header.senderhwaddr,
+              #          targetip=arp_header.senderprotoaddr
+              #          )
+              #      log_info(f"Sending ARP Reply: {reply_packet} out {dev}")
+              #      self.net.send_packet(dev,reply_packet)
+           # continue
+
+ #       if ip_header is not None:
+ #           dst_ip=ip_header.dst
+ #           log_info(f"IPv4 Packet received. Dest: {dst_ip}")
+
+ #           is_for_me=False
+ #           for iface in self.net.interfaces():
+ #               if dst_ip in iface.ipaddrs:
+ #                   is_for_me=True
+ #                   break
+
+  #          if is_for_me:
+  #              log_info(f"Packet for router itself ({dst_ip}), dropping.")
+  #              continue
+
+  #          match=self.lookup_forwarding_table(dst_ip)
+
+  #          if match:
+  #              next_hop, out_intf=match
+  #              log_info(f"Lookup Success! Next hop: {next_hop}, Interface: {out_intf}")
+  #          else:
+  #              log_info(f"No matching entry for {dst_ip},dropping.")
+  #          continue
+
+  #      log_info("Packet is neither ARP nor IPv4, dropping.")
+
+
+
+
+
+def main(net):
+    '''
+    Main entry point for router.  Just create Router
+    object and get it going.
+    '''
+    r = Router(net)
+    r.router_main()
+    net.shutdown()
