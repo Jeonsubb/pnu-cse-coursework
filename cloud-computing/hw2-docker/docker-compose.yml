@@ -1,0 +1,24 @@
+version: "3.3"
+
+services:
+  traefik:
+    image: traefik:v2.11.31
+    command:
+      - --entrypoints.web.address=:80
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --api.insecure=true
+    ports:
+      - "80:80"
+      - "8080:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+  whoami:
+    image: traefik/whoami:v1.7.1
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.whoami_route.entrypoints=web
+      - traefik.http.routers.whoami_route.rule=Host(`whoami.karvounis.tutorial`)
+      - traefik.http.routers.whoami_route.service=whoami_service
+      - traefik.http.services.whoami_service.loadbalancer.server.port=80
