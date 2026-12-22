@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>코로나 감염 현황</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.9.3/Chart.min.js"></script>
+    <style>
+        div > h1{
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    
+    
+
+    <div>
+
+        <h1>검사 증가 추이</h1>
+        <canvas id="exam"></canvas>
+
+        <h1>사망자 증가 추이</h1>
+        <canvas id="death"></canvas>
+
+        <h1>격리해제 증가 추이</h1>
+        <canvas id="clear"></canvas>
+        
+
+        <h1>확진자 증가 추이</h1>
+        <canvas id="decide"></canvas>
+
+       
+
+        
+    </div>
+
+
+    <script>
+
+        var ctx_exam = document.getElementById('exam').getContext('2d');
+        var exam = new Chart(ctx_exam, {
+            type: 'line',
+            data: {
+                labels: [{% for d in data %}"{{d.stateDt}}",{% endfor %}],
+                datasets: [{
+                    label: '확진자 수',
+                    data: [{% for d in data %}"{{d.examCnt}}",{% endfor %}],
+                    fill: false,
+                    borderColor: 'rgb(255, 71, 116)',
+                    tension: 0.1
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    
+        var ctx_death = document.getElementById('death').getContext('2d');
+        var deathChart = new Chart(ctx_death, {
+            type: 'line',
+            data: {
+                labels: [{% for d in data %}"{{d.stateDt}}",{% endfor %}],
+                datasets: [{
+                    label: '사망자 수',
+                    data: [{% for d in data %}"{{d.deathCnt}}",{% endfor %}],
+                    fill: false,
+                    borderColor: 'rgb(255,255,150)',
+                    tension: 0.1
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        
+    
+
+    
+
+
+    
+        var ctx_clear = document.getElementById('clear').getContext('2d');
+        var clearChart = new Chart(ctx_clear, {
+            type: 'line',
+            data: {
+                labels: [{% for d in data %}"{{d.stateDt}}",{% endfor %}],
+                datasets: [{
+                    label: '확진자 수',
+                    data: [{% for d in data %}"{{d.clearCnt}}",{% endfor %}],
+                    fill: false,
+                    borderColor: 'rgb(179, 220, 116)',
+                    tension: 0.1
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+
+        var ctx_decide = document.getElementById('decide').getContext('2d');
+        var decideChart = new Chart(ctx_decide , {
+            type: 'line',
+            data: {
+                labels: [{% for d in data %}"{{d.stateDt}}",{% endfor %}],
+                datasets: [{
+                    label: '확진자 수',
+                    data: [{% for d in data %}"{{d.decideCnt}}",{% endfor %}],
+                    fill: false,
+                    
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+        
+        
+        
+
+        </script>
+
+
+
+
+
+    
+
+</body>
+</body>
+
+</html>
