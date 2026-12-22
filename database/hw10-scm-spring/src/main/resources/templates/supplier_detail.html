@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>업체 상세 정보</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container mt-5">
+
+<h2 class="mb-4">업체 상세 정보</h2>
+
+<div class="card mb-4 border-primary">
+    <div class="card-header bg-primary text-white">기본 정보</div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <h5>업체명: <span th:text="${supplier.name}" class="fw-bold"></span></h5>
+                <p>연락처: <span th:text="${supplier.contactInfo}"></span></p>
+            </div>
+            <div class="col-md-6 text-end">
+                <p>ID: <span th:text="${supplier.supplierId}"></span></p>
+                <p>ESG 등급: <span class="badge bg-warning text-dark" th:text="${supplier.esgGrade}"></span></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h4 class="mb-3">📅 최근 발주 및 납품 현황 (Top 5)</h4>
+
+<table class="table table-bordered table-hover">
+    <thead class="table-light">
+    <tr>
+        <th>발주번호</th>
+        <th>발주 일자</th>
+        <th>담당 엔지니어</th>
+        <th>발주 상태</th>
+        <th>납품/지연 여부</th> </tr>
+    </thead>
+    <tbody>
+    <tr th:each="row : ${orders}">
+        <td th:text="${row[0].poId}"></td>
+        <td th:text="${row[0].orderDate}"></td>
+        <td th:text="${row[0].engineerName}"></td>
+        <td>
+            <span th:text="${row[0].status}" class="badge bg-light text-dark border"></span>
+        </td>
+        <td>
+            <span th:if="${row[1] == null}" class="text-muted">배송 정보 없음</span>
+            <span th:if="${row[1] != null}"
+                  th:text="${row[1]}"
+                  th:classappend="${row[1] == '지연' ? 'badge bg-danger' : 'badge bg-success'}">
+                    </span>
+        </td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(orders)}">
+        <td colspan="5" class="text-center">최근 발주 내역이 없습니다.</td>
+    </tr>
+    </tbody>
+</table>
+
+<div class="mt-4">
+    <a href="/suppliers" class="btn btn-secondary">목록으로 돌아가기</a>
+</div>
+
+</body>
+</html>
